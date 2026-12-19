@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>codefind</title>
+<style>
+  :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif;
+    --line: light-dark(#d8dde3, #333b45); --muted: light-dark(#5b6672, #9aa6b2); }
+  body { max-width: 860px; margin: 0 auto; padding: 32px 20px; }
+  h1 { font: 600 22px ui-monospace, monospace; }
+  input { box-sizing: border-box; width: 100%; font: inherit; padding: 12px 14px;
+    border: 1px solid var(--line); border-radius: 8px; }
+  ol { list-style: none; padding: 0; }
+  li { border-bottom: 1px solid var(--line); padding: 16px 0; }
+  h2 { font: 600 16px ui-monospace, monospace; margin: 0; overflow-wrap: anywhere; }
+  .where, p { color: var(--muted); margin: 2px 0 0; font-size: 14px; overflow-wrap: anywhere; }
+  summary { cursor: pointer; font-size: 14px; margin-top: 8px; }
+  pre { overflow: auto; max-height: 360px; font-size: 13px; }
+</style>
+<h1>codefind</h1>
+<input id="q" type="search" placeholder="Describe what the code does" aria-label="Search" autofocus>
+<p id="status" role="status"></p>
+<ol id="hits"></ol>
+<script>
+  const input = document.getElementById("q");
+  const hits = document.getElementById("hits");
+  const status = document.getElementById("status");
+  let timer, latest = 0;
+
+  const el = (tag, text, cls = "") =>
+    Object.assign(document.createElement(tag), { textContent: text, className: cls });
+
+  async function run() {
+    const id = ++latest, query = input.value.trim();
+    if (!query) { hits.replaceChildren(); status.textContent = ""; return; }
+    try {
+      const res = await fetch("/api/search?q=" + encodeURIComponent(query));
+      if (!res.ok) throw new Error();
+      const results = await res.json();
+      if (id !== latest) return; // a newer search has started
+      status.textContent = results.length ? "" : "No results";
+      hits.replaceChildren(...results.map((r) => {
+        const li = el("li", ""), code = el("details", "");
+        code.append(el("summary", "Code"), el("pre", r.code));
+        li.append(el("h2", r.name), el("div", r.location, "where"));
+        if (r.doc) li.append(el("p", r.doc));
+        li.append(code);
+        return li;
+      }));
+    } catch { if (id === latest) status.textContent = "Search failed"; }
+  }
+  input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 150); });
+</script>
+</html>

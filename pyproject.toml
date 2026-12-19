@@ -1,0 +1,30 @@
+[project]
+name = "codefind"
+version = "0.1.0"
+description = "Search Python code by describing what it does"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "scipy>=1.11", "fastapi>=0.110", "uvicorn>=0.29"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27", "ruff"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["codefind"]
+
+[tool.setuptools.package-data]
+codefind = ["model.npz", "index.html"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
