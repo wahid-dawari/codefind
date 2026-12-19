@@ -9,11 +9,11 @@ import sys
 import time
 
 import numpy as np
+from data import DEV, TEST, functions, queries
 
 from codefind.bm25 import BM25
 from codefind.encoder import Encoder
 from codefind.index import VECTOR_WEIGHT, Index
-from data import DEV, TEST, functions, queries
 
 
 def plain_words(text: str) -> list[str]:

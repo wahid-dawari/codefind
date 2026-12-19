@@ -5,11 +5,11 @@ import time
 from collections import Counter
 
 import numpy as np
+from data import DEV, TEST, TRAIN, functions, queries
 
 from codefind.encoder import Encoder, bag, normalize
 from codefind.index import function_tokens
 from codefind.text import tokenize
-from data import DEV, TEST, TRAIN, functions, queries
 
 
 def load_pairs(names):

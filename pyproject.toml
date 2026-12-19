@@ -28,3 +28,6 @@ extend-exclude = ["data"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]
+
+[tool.ruff.lint.isort]
+known-third-party = ["data"]
